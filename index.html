@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - 6-dars: Qiymat qaytaruvchi funksiya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #ffffff; overflow: hidden; touch-action: pan-y; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-sizing: border-box; text-align: center; overflow-y: auto; position: relative; }
+
+        /* Branding Logo Fixed */
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .pdp-logo-text { display: flex; flex-direction: column; line-height: 0.9; }
+
+        /* Code Block Styles */
+        .code-block { font-family: 'Fira Code', monospace; background-color: #1e1e1e; color: #d4d4d4; padding: 1.2rem; border-radius: 1rem; text-align: left; position: relative; width: 100%; max-width: 800px; margin: 0.5rem 0; font-size: 0.9rem; border: 1px solid #333; }
+
+        /* Visual Return & Args Boxes */
+        .magic-box { background: white; border: 3px solid #00D1D1; border-radius: 2rem; padding: 2rem; display: flex; align-items: center; gap: 20px; box-shadow: 0 20px 40px rgba(0,209,209,0.1); }
+        .args-container { background: #f1f5f9; border: 2px dashed #00D1D1; border-radius: 1.5rem; padding: 2rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 400px; }
+        .arg-pill { background: #00D1D1; color: white; padding: 8px 16px; border-radius: 50px; font-weight: bold; animation: pop 0.5s ease-out forwards; }
+
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+        .arrow-flow { font-size: 2rem; color: #cbd5e1; animation: flow 2s infinite; }
+        @keyframes flow { 0% { transform: translateX(0); opacity: 0.3; } 50% { opacity: 1; } 100% { transform: translateX(20px); opacity: 0.3; } }
+
+        /* Combined Steps Scroll */
+        .scroll-steps { width: 100%; max-width: 900px; height: 500px; overflow-y: auto; padding: 1.5rem; border-radius: 2rem; background: #f8fafc; border: 2px solid #e2e8f0; }
+        .step-item { background: white; padding: 1.5rem; border-radius: 1.2rem; margin-bottom: 1.5rem; border-left: 6px solid #00D1D1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); text-align: left; }
+
+        /* Homework Scroll */
+        .scroll-container { width: 100%; max-width: 900px; height: 500px; overflow-y: auto; padding: 1rem; scroll-behavior: smooth; }
+        .card-item { background: white; padding: 1.5rem; border-radius: 1.2rem; border: 1px solid #e2e8f0; text-align: left; transition: 0.3s; margin-bottom: 1rem; }
+        .card-item:hover { border-color: #00D1D1; box-shadow: 0 10px 20px rgba(0,209,209,0.05); }
+
+        /* PyCharm Mockup UI */
+        .py-ui { background: #2b2d30; color: #dfe1e5; font-size: 11px; border-radius: 8px; border: 1px solid #3c3f41; padding: 10px; font-family: sans-serif; }
+        .py-header { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid #3c3f41; padding-bottom: 5px; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #00D1D1; border-radius: 10px; }
+
+        .syntax-k { color: #569cd6; }
+        .syntax-f { color: #dcdcaa; }
+        .syntax-s { color: #ce9178; }
+        .syntax-c { color: #6a9955; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- Fixed Logo -->
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle">
+            <div class="pdp-logo-icon">
+                <span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span>
+            </div>
+        </div>
+        <div class="pdp-logo-text">
+            <span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span>
+            <span class="text-pdp-cyan font-bold text-sm tracking-tight">Junior</span>
+        </div>
+    </div>
+
+    <!-- Header Controls -->
+    <header class="h-[80px] w-full flex items-center justify-end px-6 md:px-12 bg-white z-50 shrink-0">
+        <div class="flex gap-4 items-center">
+            <button onclick="prevSlide()" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center">1 / 15</span>
+            <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-lg flex items-center justify-center transition-all active:scale-90">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Intro (Updated: Rule 1) -->
+            <div class="slide">
+                <div class="space-y-4">
+                    <span class="px-4 py-1 bg-cyan-50 text-pdp-cyan rounded-full text-xs font-bold border border-cyan-100 uppercase tracking-widest">Dars 6</span>
+                    <h1 class="text-5xl md:text-7xl font-black text-pdp-dark leading-tight">Qiymat qaytaruvchi<br><span class="text-pdp-cyan">funksiya</span></h1>
+                </div>
+                <div class="mt-12 w-20 h-20 bg-pdp-cyan/10 rounded-full flex items-center justify-center animate-bounce">
+                    <i class="fas fa-reply-all text-4xl text-pdp-cyan"></i>
+                </div>
+            </div>
+
+            <!-- Slide 2: Return Visual -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-10">Return qanday ishlaydi?</h2>
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="flex flex-col items-center">
+                        <div class="bg-blue-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg">Inputs</div>
+                        <i class="fas fa-arrow-down mt-4 text-gray-200 text-3xl"></i>
+                    </div>
+                    <div class="magic-box relative scale-110">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-pdp-dark text-white px-6 py-1 rounded-full text-[10px] font-bold tracking-widest">PROCESSING</div>
+                        <div class="flex flex-col items-center gap-2">
+                            <i class="fas fa-microchip text-4xl text-pdp-cyan"></i>
+                        </div>
+                        <i class="fas fa-arrow-right arrow-flow"></i>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="bg-green-500 text-white px-8 py-5 rounded-2xl font-black shadow-xl text-xl uppercase">Return</div>
+                        <p class="mt-4 text-xs text-gray-500 font-medium italic">Natijani o'zing bilan olib ket!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Print Problem -->
+            <div class="slide">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Nega faqat <code>print()</code> yetarli emas?</h2>
+                <div class="code-block">
+                    <span class="syntax-k">def</span> <span class="syntax-f">salom</span>(ism):<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-f">print</span>(<span class="syntax-s">f"Salom {ism}"</span>)<br><br>
+                    natija = <span class="syntax-f">salom</span>(<span class="syntax-s">"Botir"</span>)<br>
+                    <span class="syntax-f">print</span>(natija) <span class="syntax-c"># Natija: None</span>
+                </div>
+                <div class="mt-8 p-5 bg-orange-50 border-l-8 border-orange-400 text-orange-700 text-left max-w-2xl leading-relaxed">
+                    <b>Eslab qoling:</b> <code>print()</code> ma'lumotni shunchaki oynaga yozadi. <code>return</code> esa uni dastur xotirasiga (natija o'zgaruvchisiga) topshiradi.
+                </div>
+            </div>
+
+            <!-- Slide 4: Mustaqil Ish (Updated: Rule 2) -->
+            <div class="slide bg-yellow-50">
+                <div class="max-w-3xl w-full bg-white p-12 rounded-[3rem] shadow-2xl relative">
+                    <div class="w-16 h-16 bg-yellow-400 rounded-2xl flex items-center justify-center text-white text-3xl mb-6 mx-auto shadow-lg">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h2 class="text-3xl font-black text-pdp-dark mb-4 text-center">Mustaqil Ish</h2>
+                    <p class="text-gray-600 mb-8 text-lg">Quyidagi funksiyani to'ldiring:</p>
+                    <div class="code-block text-lg">
+                        <span class="syntax-k">def</span> <span class="syntax-f">fullname</span>(first_name, last_name):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-c"># ... ism va familiyani birlashtiruvchi kod</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;result = <span class="syntax-s">"..."</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-k">return</span> result
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Custom Range Heading -->
+            <div class="slide">
+                <h2 class="text-4xl font-black text-pdp-dark mb-6">O'zimizning <span class="text-pdp-cyan">range()</span> funksiyamizni yaratamiz</h2>
+                <div class="code-block text-lg">
+                    <span class="syntax-k">def</span> <span class="syntax-f">yangi_range</span>(min, max):<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;sonlar = []<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-k">while</span> min < max:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sonlar.append(min)<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;min += <span class="syntax-k">1</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-k">return</span> sonlar
+                </div>
+            </div>
+
+            <!-- Slide 6: Range Logic Visual -->
+            <div class="slide bg-cyan-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-8">U qanday ishlaydi?</h2>
+                <div class="flex flex-col gap-4 w-full max-w-3xl">
+                    <div class="flex items-center gap-5 bg-white p-5 rounded-2xl shadow-sm border-l-8 border-pdp-cyan">
+                        <div class="w-12 h-12 bg-pdp-cyan text-white rounded-xl flex items-center justify-center font-black text-xl">1</div>
+                        <p class="font-bold text-pdp-dark">Bo'sh list <code>[]</code> yaratiladi.</p>
+                    </div>
+                    <div class="flex items-center gap-5 bg-white p-5 rounded-2xl shadow-sm border-l-8 border-pdp-cyan">
+                        <div class="w-12 h-12 bg-pdp-cyan text-white rounded-xl flex items-center justify-center font-black text-xl">2</div>
+                        <p class="font-bold text-pdp-dark">Sikl har bir sonni <code>append</code> orqali listga soladi.</p>
+                    </div>
+                    <div class="flex items-center gap-5 bg-white p-5 rounded-2xl shadow-sm border-l-8 border-pdp-cyan">
+                        <div class="w-12 h-12 bg-pdp-cyan text-white rounded-xl flex items-center justify-center font-black text-xl">3</div>
+                        <p class="font-bold text-pdp-dark">Sikl tugagach, butun list <b>Return</b> qilinadi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Args Intro -->
+            <div class="slide bg-pdp-dark text-white">
+                <h1 class="text-6xl font-black mb-6 text-pdp-cyan">*args usuli</h1>
+                <p class="text-xl opacity-80 max-w-2xl">
+                    Agar funksiyaga nechta qiymat kelishini aniq bilmasangiz, shunchaki <b>*args</b> ishlating.
+                </p>
+                <div class="mt-10 p-5 bg-white/5 rounded-2xl border border-white/10 font-mono text-2xl">
+                    def function_name(<span class="text-pdp-cyan">*args</span>):
+                </div>
+            </div>
+
+            <!-- Slide 8: Swap (Rule 3) - Args Visual -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-10">Args — Cheksiz parametrlar qutisi</h2>
+                <div class="flex flex-col items-center gap-10">
+                    <div class="args-container scale-125">
+                        <div class="arg-pill">1</div>
+                        <div class="arg-pill" style="animation-delay: 0.1s">99</div>
+                        <div class="arg-pill" style="animation-delay: 0.2s">5</div>
+                        <div class="arg-pill" style="animation-delay: 0.3s">14</div>
+                    </div>
+                    <i class="fas fa-arrow-down text-gray-300 text-4xl"></i>
+                    <div class="p-8 bg-pdp-dark rounded-3xl text-white font-mono text-2xl shadow-2xl">
+                        def summa(<span class="text-pdp-cyan">*numbers</span>):
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Swap (Rule 2 & 3) - Summa Logic -->
+            <div class="slide">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Args bilan yig'indi</h2>
+                <div class="code-block text-lg">
+                    <span class="syntax-k">def</span> <span class="syntax-f">summa</span>(*sonlar):<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;jami = <span class="syntax-k">0</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-k">for</span> son <span class="syntax-k">in</span> sonlar:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jami += son<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-k">return</span> jami<br><br>
+                    <span class="syntax-f">print</span>(summa(<span class="syntax-k">10, 20, 30, 40</span>))
+                </div>
+                <div class="console-output">Natija: 100</div>
+            </div>
+
+            <!-- Slide 10: Mustaqil Ish args -->
+            <div class="slide bg-yellow-50">
+                <div class="max-w-2xl bg-white p-10 rounded-3xl border-b-8 border-yellow-400 shadow-xl">
+                    <h2 class="text-3xl font-black text-pdp-dark mb-4">Mustaqil Ish</h2>
+                    <p class="text-gray-600 mb-8">
+                        <code>*args</code> yordamida kiritilgan istalgancha sonlar <b>ko'paytmasini</b> qaytaruvchi funksiya yarating.
+                    </p>
+                    <div class="bg-gray-100 p-4 rounded-xl font-mono text-pdp-cyan text-center">
+                        kopaytma(2, 6, 4, 9) # 432
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Interpreter Error UI -->
+            <div class="slide">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-8 text-center">Eng ko'p uchraydigan xatolik</h2>
+                <div class="w-full max-w-4xl p-10 bg-slate-900 rounded-[2.5rem] shadow-2xl">
+                    <div class="flex items-center gap-6 text-left border-l-4 border-red-500 pl-6">
+                        <i class="fas fa-exclamation-triangle text-4xl text-red-500 animate-pulse"></i>
+                        <div>
+                            <h3 class="text-red-400 font-bold">No Interpreter!</h3>
+                            <p class="text-gray-400 text-sm mt-1 font-mono">Cannot run program "python.exe": CreateProcess error=2</p>
+                        </div>
+                    </div>
+                    <div class="mt-8 p-5 bg-white/5 rounded-xl text-gray-400 text-xs italic">
+                        Dasturingiz ishga tushmayaptimi? Demak PyCharm Python-ni topa olmayapti.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Combined Steps Scroll (Updated: Rule 3 & 8) -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-black text-pdp-dark mb-6">Interpreter sozlash (PDF ko'rsatmasi)</h2>
+                <div class="scroll-steps">
+                    <div class="step-item">
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="bg-pdp-dark text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold">1</span>
+                            <h4 class="font-bold text-lg">Pastki burchakni bosing</h4>
+                        </div>
+                        <p class="text-gray-600 mb-4 text-sm italic">"No Interpreter" yoki Python versiyasi yozilgan qismni tanlang:</p>
+                        <div class="py-ui">
+                            <div class="py-header"><span>UTF-8</span> <span class="text-red-400">No Interpreter</span></div>
+                        </div>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="bg-pdp-dark text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold">2</span>
+                            <h4 class="font-bold text-lg">Add New Interpreter</h4>
+                        </div>
+                        <p class="text-gray-600 mb-4 text-sm">Menyudan "Add New Interpreter" va keyin "Add Local Interpreter" ni tanlang.</p>
+                        <div class="bg-blue-500 text-white p-2 rounded text-[10px] w-48 text-center shadow-lg font-bold uppercase">Add Local Interpreter...</div>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="bg-pdp-dark text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold">3</span>
+                            <h4 class="font-bold text-lg">Base Interpreter ni tanlang</h4>
+                        </div>
+                        <p class="text-gray-600 text-sm italic mb-4">"Virtualenv" bo'limidan kompyuterga o'rnatilgan Python versiyasini tanlang va OK bosing:</p>
+                        <div class="bg-white border p-3 rounded-lg text-[10px] text-gray-500 font-mono">
+                            Base: C:\Programs\Python\python.exe
+                        </div>
+                    </div>
+
+                    <div class="step-item">
+                        <div class="flex items-center gap-4 mb-3 text-green-600">
+                            <span class="bg-green-500 text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold"><i class="fas fa-check"></i></span>
+                            <h4 class="font-bold text-lg">Dastur tayyor!</h4>
+                        </div>
+                        <p class="text-gray-600 text-sm italic">Endi sizda "Process finished with exit code 0" chiqadi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: Main Homework Scroll (Updated: Rule 5 & 9) -->
+            <div class="slide bg-slate-50 !items-start !justify-start">
+                <div class="max-w-4xl w-full mx-auto p-12 pt-24">
+                    <div class="flex items-center gap-4 mb-8 border-b-4 border-pdp-cyan pb-4">
+                        <i class="fas fa-tasks text-4xl text-pdp-cyan"></i>
+                        <h2 class="text-5xl font-black text-pdp-dark tracking-tighter">Homework</h2>
+                    </div>
+
+                    <div class="scroll-container">
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">1. Istalgancha sonlarni qabul qilib, ularning ko'paytmasini qaytaruvchi funksiya yozing.</p>
+                        </div>
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">2. Istalgancha sonlarni qabul qilib, ularning ayirmasini qaytaruvchi funksiya yozing.</p>
+                        </div>
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">3. Istalgancha sonlarni qabul qilib, ularning kvadratlari yig'indisini qaytaruvchi funksiya yozing.</p>
+                        </div>
+                        <div class="card-item border-pdp-cyan">
+                            <p class="font-bold text-pdp-dark mb-4">4. Listdagi har bir ismni birinchi harfini katta harfga o'zgartiruvchi funksiya yozing.</p>
+                            <code class="text-xs bg-slate-50 p-2 border rounded text-blue-500">names = ['anvar', 'vali', 'botir', 'bekzod']</code>
+                        </div>
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">5. Dasturingizga yangi interpreter oching va qaytadan run berib ishlatib ko'ring.</p>
+                        </div>
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">6. Args orqali kelgan barcha sonlar ichidan eng kattasini topib beruvchi funksiya (max ishlatmasdan).</p>
+                        </div>
+                        <div class="card-item">
+                            <p class="font-bold text-pdp-dark">7. Berilgan oraliqdagi barcha juft sonlarni list ko'rinishida qaytaruvchi <code>juft_range(min, max)</code> funksiyasini yozing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: Extra Homework Scroll (Updated: Rule 4 & 6) -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl w-full mx-auto p-10">
+                    <div class="flex items-center gap-3 mb-10">
+                        <i class="fas fa-star text-yellow-400 text-3xl"></i>
+                        <h2 class="text-4xl font-black text-pdp-dark">Extra Homework</h2>
+                    </div>
+                    <div class="scroll-container !h-[450px]">
+                        <div class="card-item border-yellow-200">
+                            <h4 class="font-bold text-pdp-dark mb-2">Matematik o'rtacha</h4>
+                            <p class="text-sm text-gray-500">Istalgancha sonlar qabul qilib, ularning o'rtacha arifmetigini hisoblovchi funksiya yarating.</p>
+                        </div>
+                        <div class="card-item border-yellow-200">
+                            <h4 class="font-bold text-pdp-dark mb-2">String Filter</h4>
+                            <p class="text-sm text-gray-500">Args ichida har xil ma'lumot turlari kelishi mumkin (son, matn, bool). Faqat matnlarni (str) ajratib oluvchi funksiya yozing.</p>
+                        </div>
+                        <div class="card-item border-yellow-200">
+                            <h4 class="font-bold text-pdp-dark mb-2">Eng kichik son</h4>
+                            <p class="text-sm text-gray-500">Istalgancha sonlar ichidan eng kichigini (min) topib beruvchi funksiya yarating (tayyor min() funksiyasiz).</p>
+                        </div>
+                        <div class="card-item border-yellow-200">
+                            <h4 class="font-bold text-pdp-dark mb-2">Text Reverse</h4>
+                            <p class="text-sm text-gray-500">Bitta matn olib, uni teskari tartibda (masalan: "PDP" -> "PDP") qaytaruvchi funksiya yozing.</p>
+                        </div>
+                        <div class="card-item border-yellow-200">
+                            <h4 class="font-bold text-pdp-dark mb-2">Juftlik Tekshiruvi</h4>
+                            <p class="text-sm text-gray-500">Ikkita son olib, ularning yig'indisi juft bo'lsa True, toq bo'lsa False qaytaruvchi funksiya yarating.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: Final (Updated: Rule 7) -->
+            <div class="slide">
+                <div class="w-32 h-32 bg-pdp-cyan rounded-full flex items-center justify-center mb-8 shadow-2xl shadow-cyan-100">
+                    <i class="fas fa-check text-5xl text-white"></i>
+                </div>
+                <h1 class="text-6xl font-black text-pdp-dark mb-6">Mavzu tugadi!</h1>
+                <p class="text-xl text-gray-400 max-w-lg leading-relaxed">
+                    Siz bugun funksiyalar bilan ishlashning eng yuqori darajasini — qiymat qaytarishni o'rgandingiz.
+                </p>
+                <button onclick="currentSlide=0; update()" class="mt-12 bg-pdp-dark text-white px-10 py-4 rounded-full font-bold shadow-lg hover:bg-slate-800 transition-all active:scale-95">
+                    BOSHIGA QAYTISH
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let currentSlide = 0;
+        const wrapper = document.getElementById('slidesWrapper');
+        const counter = document.getElementById('slide-counter');
+        const total = document.querySelectorAll('.slide').length;
+
+        function update() {
+            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            counter.innerText = `${currentSlide + 1} / ${total}`;
+        }
+
+        function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+        function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let touchStartX = 0;
+        const touchArea = document.getElementById('touchArea');
+        touchArea.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+        touchArea.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) nextSlide();
+            if (touchEndX - touchStartX > 50) prevSlide();
+        });
+
+        update();
+    </script>
+</body>
+</html>
